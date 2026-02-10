@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veux-tu être ma Valentine ?</title>
+    <style>
+        :root {
+            --color-bg: #ffe6e9;
+            /* Light pink background */
+            --color-text: #d6336c;
+            /* Romantic pink/red */
+            --color-btn-yes: #ff4d6d;
+            --color-btn-yes-hover: #ff758f;
+            --color-btn-no: #595959;
+            /* Grey initially */
+            --heart-color: #ff8fa3;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #fff0f3, #ffccd5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            user-select: none;
+            /* Prevent text selection */
+            touch-action: manipulation;
+            /* Improve touch response */
+        }
+
+        /* Ambient Floating Hearts Background */
+        .bg-heart {
+            position: absolute;
+            bottom: -50px;
+            color: var(--heart-color);
+            opacity: 0.6;
+            animation: floatUp 8s linear forwards;
+            pointer-events: none;
+            /* Let clicks pass through */
+            z-index: 0;
+            font-size: 20px;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--color-text);
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            min-height: 100px;
+            /* Reserve space for layout stability */
+            position: relative;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+            position: relative;
+        }
+
+        #yes-btn {
+            background-color: var(--color-btn-yes);
+            color: white;
+            z-index: 20;
+            /* Ensure high z-index so it stays on top */
+        }
+
+        #yes-btn:hover {
+            background-color: var(--color-btn-yes-hover);
+            transform: scale(1.05);
+            /* Slight hover effect */
+            box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        #no-btn {
+            background-color: white;
+            color: var(--color-btn-no);
+            border: 2px solid #ddd;
+            z-index: 15;
+            transition: top 0.2s, left 0.2s;
+            /* movement transition */
+        }
+
+        /* Video Container - Modal Style */
+        #video-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            /* Semi-transparent dim */
+            z-index: 150;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            /* Nice blur effect */
+        }
+
+        #celebration-video {
+            width: 80%;
+            max-width: 600px;
+            /* Reasonable size */
+            height: auto;
+            max-height: 80vh;
+            border-radius: 20px;
+            border: 8px solid white;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.6);
+            /* Pink glow */
+            position: relative;
+            background: black;
+            /* Prevent white flash if video loads */
+        }
+
+        /* Victory Screen */
+        #victory-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 240, 243, 0.98);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        #victory-message {
+            font-size: 4rem;
+            color: #d62828;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 20px;
+        }
+
+        #victory-submessage {
+            font-size: 2rem;
+            color: #ff4d6d;
+            opacity: 0;
+            animation: fadeIn 1s 1s forwards;
+            /* Delay 1s */
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Confetti Canvas */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 99;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            #victory-message {
+                font-size: 2.5rem;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Hearts Container -->
+    <div id="hearts-container"></div>
+
+    <div class="container" id="main-content">
+        <h1>Veux-tu être ma Valentine ?</h1>
+        <div class="buttons">
+            <button id="yes-btn">Oui</button>
+            <button id="no-btn">Non</button>
+        </div>
+    </div>
+
+    <!-- Video Container -->
+    <div id="video-container">
+        <video id="celebration-video" playsinline>
+            <source src="video.mp4" type="video/mp4">
+            Votre navigateur ne supporte pas la lecture de vidéos.
+        </video>
+    </div>
+
+    <div id="victory-screen">
+        <h1 id="victory-message">Prête pour un an de plus ?<br>Je t'aime ❤️</h1>
+        <canvas id="confetti-canvas"></canvas>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const victoryScreen = document.getElementById('victory-screen');
+            const videoContainer = document.getElementById('video-container');
+            const videoElement = document.getElementById('celebration-video');
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const ctx = confettiCanvas.getContext('2d');
+
+            let yesScale = 1;
+            let currentStep = 0;
+            const steps = [
+                "Oui",          // Step 0 (Initial)
+                "Tu es sûre ?", // Step 1
+                "Vraiment ?",   // Step 2
+                "Promis ?"      // Step 3
+            ];
+
+            // --- 1. Background Hearts ---
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = Math.random() < 0.5 ? '❤️' : '💖';
+                heart.style.left = Math.random() * 100 + "vw";
+                heart.style.fontSize = Math.random() * 20 + 20 + "px";
+                heart.style.animationDuration = Math.random() * 5 + 4 + "s";
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 9000);
+            }
+            setInterval(createHeart, 400);
+
+            // --- 2. "Non" Button - Teleport ---
+            function moveButton() {
+                // Calculate visible bounds
+                const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+                const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+                const x = Math.max(20, Math.random() * maxX);
+                const y = Math.max(20, Math.random() * maxY);
+
+                noBtn.style.position = 'fixed'; // Use fixed to ensure it stays relative to viewport
+                noBtn.style.left = `${x}px`;
+                noBtn.style.top = `${y}px`;
+            }
+
+            noBtn.addEventListener('mouseenter', moveButton);
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                moveButton();
+            });
+            noBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                moveButton(); // Final fallback
+            });
+
+
+            // --- 3. "Oui" Button - Scaling on outside click AND Validation Steps ---
+
+            // Handle clicks on document to increase size if not clicking "Yes"
+            document.addEventListener('click', (e) => {
+                if (e.target !== yesBtn && !yesBtn.contains(e.target)) {
+                    yesScale += 0.15; // Grow by 15%
+                    yesBtn.style.transform = `scale(${yesScale})`;
+                }
+            });
+
+            // Handle "Yes" clicks
+            yesBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Stop document click listener
+
+                if (currentStep < 3) {
+                    currentStep++;
+                    yesBtn.innerText = steps[currentStep];
+
+                    // Reset or adjust scale for readability? Keeps it big or resets?
+                    // User requirement: "Au 4ème clic (ou après la 3ème confirmation), l'action finale se déclenche."
+                    // Implies we just change text. Maybe we keep scale? Let's keep scale, it's funny.
+
+                } else {
+                    // Final Action (Step 4)
+                    triggerVictory();
+                }
+            });
+
+            function triggerVictory() {
+                // Try to play video first
+                videoContainer.style.display = 'flex';
+                videoElement.play().catch(e => {
+                    console.log("Video autoplay failed (likely no interaction/file), skipping to victory.", e);
+                    finishVideo(); // Fallback if video fails or doesn't exist
+                });
+
+                // When video ends, show victory screen
+                videoElement.onended = () => {
+                    finishVideo();
+                };
+
+                // Add click to skip on video container
+                videoContainer.addEventListener('click', () => {
+                    videoElement.pause();
+                    finishVideo();
+                });
+            }
+
+            function finishVideo() {
+                videoContainer.style.display = 'none';
+                victoryScreen.style.display = 'flex';
+                // Adjust canvas size
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+
+                startConfetti();
+            }
+
+            // --- 4. Confetti Engine ---
+            let particles = [];
+            const colors = ['#ff0a54', '#ff477e', '#ff7096', '#ff85a1', '#fbb1bd', '#f9bec7'];
+
+            function createParticle() {
+                return {
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height, // Start above
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 5 - 2.5
+                };
+            }
+
+            function startConfetti() {
+                // Initialize particles
+                for (let i = 0; i < 150; i++) particles.push(createParticle());
+                requestAnimationFrame(animateConfetti);
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+
+                    // Physics
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    // Draw
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+
+                    // Reset if out of bounds
+                    if (p.y > confettiCanvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * confettiCanvas.width;
+                    }
+                }
+
+                requestAnimationFrame(animateConfetti);
+            }
+
+            // Maintain canvas size
+            window.addEventListener('resize', () => {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            });
+        });
+    </script>
+</body>
+
+</html>
