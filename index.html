@@ -231,6 +231,112 @@
                 font-size: 1.2rem;
             }
         }
+
+        /* Itinerary Button */
+        #program-btn {
+            background-color: transparent;
+            border: 2px solid var(--color-text);
+            color: var(--color-text);
+            padding: 10px 20px;
+            font-size: 1rem;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 1s 2s forwards;
+            /* Appear after victory message */
+        }
+
+        #program-btn:hover {
+            background-color: var(--color-text);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: popIn 0.4s ease;
+        }
+
+        .modal-card h2 {
+            color: var(--color-text);
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .choice-btn {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-spoil {
+            background-color: #ffb703;
+            color: white;
+        }
+
+        .btn-secret {
+            background-color: #8338ec;
+            color: white;
+        }
+
+        .choice-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Itinerary List */
+        .itinerary-list {
+            text-align: left;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .itinerary-item {
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #ffd1dc;
+        }
+
+        .itinerary-item:last-child {
+            border-bottom: none;
+        }
+
+        #secret-message {
+            font-size: 1.2rem;
+            color: var(--color-text);
+            font-style: italic;
+        }
     </style>
 </head>
 
@@ -257,7 +363,38 @@
 
     <div id="victory-screen">
         <h1 id="victory-message">Prête pour un an de plus ?<br>Je t'aime ❤️</h1>
+        <button id="program-btn">Voir notre programme 📅</button>
         <canvas id="confetti-canvas"></canvas>
+    </div>
+
+    <!-- Itinerary Modal -->
+    <div id="program-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div id="modal-question">
+                <h2>Spoil ou Surprise ? 🎁</h2>
+                <p>Veux-tu connaître le programme de notre journée ?</p>
+                <div class="modal-buttons">
+                    <button class="choice-btn btn-spoil" id="btn-spoil">Me spoiler 🫣</button>
+                    <button class="choice-btn btn-secret" id="btn-secret">Garder le secret 🤫</button>
+                </div>
+            </div>
+
+            <div id="itinerary-content" style="display: none;">
+                <h2>Notre Programme 💖</h2>
+                <div class="itinerary-list">
+                    <div class="itinerary-item"><strong>Matin :</strong> Atelier DIY à la maison 🧶</div>
+                    <div class="itinerary-item"><strong>14h30 :</strong> Paradox Museum 🌀</div>
+                    <div class="itinerary-item"><strong>16h00 :</strong> Musée du Romantisme 🎨</div>
+                    <div class="itinerary-item"><strong>Soir :</strong> Dîner & Patinoire à Bercy ⛸️</div>
+                </div>
+                <button class="choice-btn" style="background:#ddd; margin-top:20px; color:#333"
+                    onclick="document.getElementById('program-modal').style.display='none'">Fermer</button>
+            </div>
+
+            <div id="secret-content" style="display: none;">
+                <p id="secret-message">Sage décision...<br>La surprise n'en sera que plus belle ! 🌹</p>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -269,6 +406,46 @@
             const videoElement = document.getElementById('celebration-video');
             const confettiCanvas = document.getElementById('confetti-canvas');
             const ctx = confettiCanvas.getContext('2d');
+
+            // Itinerary Elements
+            const programBtn = document.getElementById('program-btn');
+            const programModal = document.getElementById('program-modal');
+            const btnSpoil = document.getElementById('btn-spoil');
+            const btnSecret = document.getElementById('btn-secret');
+            const modalQuestion = document.getElementById('modal-question');
+            const itineraryContent = document.getElementById('itinerary-content');
+            const secretContent = document.getElementById('secret-content');
+
+            // --- Itinerary Logic ---
+            programBtn.addEventListener('click', () => {
+                programModal.style.display = 'flex';
+                // Reset modal state
+                modalQuestion.style.display = 'block';
+                itineraryContent.style.display = 'none';
+                secretContent.style.display = 'none';
+            });
+
+            btnSpoil.addEventListener('click', () => {
+                modalQuestion.style.display = 'none';
+                itineraryContent.style.display = 'block';
+            });
+
+            btnSecret.addEventListener('click', () => {
+                modalQuestion.style.display = 'none';
+                secretContent.style.display = 'block';
+
+                // Auto close after 3 seconds
+                setTimeout(() => {
+                    programModal.style.display = 'none';
+                }, 3000);
+            });
+
+            // Close modal on outside click
+            programModal.addEventListener('click', (e) => {
+                if (e.target === programModal) {
+                    programModal.style.display = 'none';
+                }
+            });
 
             let yesScale = 1;
             let currentStep = 0;
